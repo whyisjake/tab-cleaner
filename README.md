@@ -172,6 +172,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Changelog
 
+### Version 1.3.2
+- **Fixed**: Reopening a recently closed tab failed with "No window with id" when its original window had been closed or the browser had restarted. It now reopens in the current window
+
 ### Version 1.3.1
 - **Fixed**: Restarting the browser reset every tab's inactive time, so with a long limit and a daily restart nothing was ever closed. Restored tabs now keep the inactive time they had before the restart
 

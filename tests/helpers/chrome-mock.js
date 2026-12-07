@@ -116,6 +116,10 @@ function createChrome({ sync = {}, local = {}, tabs = [] } = {}) {
         chrome._tabs.splice(index, 1);
       },
       async create({ url, windowId = chrome._currentWindowId }) {
+        const openWindows = new Set([chrome._currentWindowId, ...chrome._tabs.map(t => t.windowId)]);
+        if (!openWindows.has(windowId)) {
+          throw new Error(`No window with id: ${windowId}.`);
+        }
         const tab = {
           id: nextTabId++,
           windowId,
