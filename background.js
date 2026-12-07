@@ -694,11 +694,18 @@ async function reopenClosedTab(closedTabId) {
     
     const closedTab = recentlyClosedTabs[tabIndex];
     
-    // Create new tab
-    const newTab = await chrome.tabs.create({
-      url: closedTab.url,
-      windowId: closedTab.windowId
-    });
+    // Reopen in its original window, or the current one if that window is
+    // gone (closed, or the browser restarted and window IDs changed)
+    let newTab;
+    try {
+      newTab = await chrome.tabs.create({
+        url: closedTab.url,
+        windowId: closedTab.windowId
+      });
+    } catch (error) {
+      console.log(`Window ${closedTab.windowId} unavailable, reopening in the current window:`, error.message);
+      newTab = await chrome.tabs.create({ url: closedTab.url });
+    }
     
     // Initialize activity for the reopened tab
     tabActivity[newTab.id] = Date.now();

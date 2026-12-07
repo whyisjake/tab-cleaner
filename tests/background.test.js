@@ -498,6 +498,22 @@ describe('recently closed tabs', () => {
     assert.deepEqual(bg.chrome.storage.local.data.recentlyClosedTabs.map(tab => tab.id), ['closed_2']);
   });
 
+  it('reopens in the current window when the original window is gone', async () => {
+    // Regression: after a browser restart the saved window ID no longer
+    // exists, and reopening failed with "No window with id"
+    const bg = await started({
+      local: { recentlyClosedTabs: [{ ...closedTab(1), windowId: 493118680 }] },
+      tabs: [{ id: 1, active: true }]
+    });
+
+    const response = await bg.sendMessage({ action: 'reopenTab', tabId: 'closed_1' });
+
+    assert.equal(response.success, true);
+    assert.equal(response.newTab.windowId, bg.chrome._currentWindowId);
+    assert.equal(response.newTab.url, 'https://example.com/closed/1');
+    assert.deepEqual(bg.chrome.storage.local.data.recentlyClosedTabs, []);
+  });
+
   it('reports an error when reopening an unknown tab', async () => {
     const bg = await started({});
 
